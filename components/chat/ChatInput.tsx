@@ -1,123 +1,37 @@
-import { IconSymbol } from "@/components/ui/icon-symbol";
-import { BorderRadius, Colors, Spacing } from "@/constants/theme";
-import { useColorScheme } from "@/hooks/use-color-scheme";
-import React, { useState } from "react";
-import {
-  Platform,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { useState } from 'react';
+import { StyleSheet, TextInput, TouchableOpacity, View, Text, ActivityIndicator } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { VoiceInput } from './VoiceInput';
+import { Colors } from '@/constants/theme';
 
-interface ChatInputProps {
-  onSend: (message: string) => void;
-  disabled?: boolean;
-  placeholder?: string;
-}
-
-export function ChatInput({
-  onSend,
-  disabled = false,
-  placeholder = "Talk to me...",
-}: ChatInputProps) {
-  const [message, setMessage] = useState("");
-  const colorScheme = useColorScheme() ?? "light";
-  const colors = Colors[colorScheme];
-
-  const handleSend = () => {
-    if (message.trim() && !disabled) {
-      onSend(message.trim());
-      setMessage("");
-    }
-  };
-
-  const canSend = message.trim().length > 0 && !disabled;
-
-  return (
-    <View
-      style={[
-        styles.container,
-        {
-          backgroundColor: colors.backgroundSecondary,
-          borderTopColor: colors.divider,
-        },
-      ]}
-    >
-      <View
-        style={[
-          styles.inputWrapper,
-          {
-            backgroundColor: colors.inputBackground,
-            borderColor: colors.inputBorder,
-          },
-        ]}
-      >
-        <TextInput
-          style={[styles.input, { color: colors.text }]}
-          placeholder={placeholder}
-          placeholderTextColor={colors.textSecondary}
-          value={message}
-          onChangeText={setMessage}
-          multiline
-          maxLength={2000}
-          editable={!disabled}
-          onSubmitEditing={handleSend}
-          returnKeyType="send"
-          blurOnSubmit={false}
-        />
-        <TouchableOpacity
-          style={[
-            styles.sendButton,
-            {
-              backgroundColor: canSend
-                ? colors.sendButton
-                : colors.sendButtonDisabled,
-            },
-          ]}
-          onPress={handleSend}
-          disabled={!canSend}
-          activeOpacity={0.7}
-        >
-          <IconSymbol name="arrow.up" size={18} color="#FFFFFF" />
-        </TouchableOpacity>
-      </View>
+export function ChatInput({ onSend, isLoading }: { onSend: (text: string) => void; isLoading: boolean }) {
+  const [text, setText] = useState('');
+  const [focused, setFocused] = useState(false);
+  const [voiceBusy, setVoiceBusy] = useState(false);
+  const [transcribed, setTranscribed] = useState(false);
+  const insets = useSafeAreaInsets();
+  const canSend = text.trim().length > 0 && !isLoading && !voiceBusy;
+  const send = () => { if (canSend) { onSend(text.trim()); setText(''); setTranscribed(false); } };
+  return <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+    <VoiceInput disabled={isLoading} onBusyChange={setVoiceBusy} onTranscript={value => { setText(previous => `${previous}${previous ? ' ' : ''}${value}`.slice(0, 2000)); setTranscribed(true); }} render={(micButton, voicePanel) => <>
+    {voicePanel}
+    {transcribed && <Text style={styles.review}>Review the transcript, especially medication names, before sending.</Text>}
+    <View style={[styles.composer, focused && styles.focused]}>
+      <TextInput accessibilityLabel="Your health question" style={styles.input} value={text} onChangeText={setText} placeholder="Ask a health question…" placeholderTextColor={Colors.placeholder} multiline maxLength={2000} editable={!isLoading && !voiceBusy} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
+      {micButton}
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send question" accessibilityState={{ disabled: !canSend }} onPress={send} disabled={!canSend} style={[styles.send, !canSend && styles.disabled]}>
+        {isLoading ? <ActivityIndicator size="small" color={Colors.primary} /> : <Ionicons name="arrow-up" size={21} color={canSend ? '#FFFFFF' : '#71817B'} />}
+      </TouchableOpacity>
     </View>
-  );
+    </>} />
+    <View style={styles.captionRow}><Text style={styles.caption}>AI-assisted information · Not medical advice</Text>{text.length > 1600 && <Text style={styles.caption}>{2000 - text.length} left</Text>}</View>
+  </View>;
 }
-
 const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: Spacing.md,
-    paddingTop: Spacing.sm,
-    paddingBottom: Spacing.xs,
-    borderTopWidth: 1,
-  },
-  inputWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: BorderRadius.xl,
-    borderWidth: 1,
-    paddingLeft: Spacing.md,
-    paddingRight: Spacing.xs,
-    paddingVertical: Platform.OS === "ios" ? Spacing.xs : Spacing.xs / 2,
-    minHeight: 48,
-    maxHeight: 120,
-  },
-  input: {
-    flex: 1,
-    fontSize: 16,
-    lineHeight: 20,
-    paddingVertical: Platform.OS === "ios" ? 8 : 6,
-    paddingRight: Spacing.sm,
-    textAlignVertical: "center",
-  },
-  sendButton: {
-    width: 32,
-    height: 32,
-    borderRadius: BorderRadius.full,
-    justifyContent: "center",
-    alignItems: "center",
-    marginLeft: Spacing.xs,
-  },
+  review: { fontSize: 11, lineHeight: 16, color: Colors.primary, marginBottom: 8 },
+  container: { backgroundColor: Colors.background, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: Colors.border },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', padding: 7, paddingLeft: 15, backgroundColor: Colors.surface, borderColor: '#CAD8CF', borderWidth: 1, borderRadius: 17 }, focused: { borderColor: Colors.primary },
+  input: { flex: 1, fontSize: 14, lineHeight: 21, maxHeight: 120, minHeight: 44, paddingTop: 11, paddingBottom: 10, color: Colors.text }, send: { width: 44, height: 44, borderRadius: 12, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center', marginLeft: 5 }, disabled: { backgroundColor: '#E9EEE8' },
+  captionRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8, marginBottom: 4 }, caption: { fontSize: 9, color: Colors.textSecondary },
 });

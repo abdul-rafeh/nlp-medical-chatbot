@@ -32,6 +32,15 @@ yarn-error.*
 
 # local env files
 .env*.local
+.env
+.env.*
+!.env.example
+
+# Python test artifacts and local drafts
+__pycache__/
+*.py[cod]
+gemini-code-*.md
+exports/*.zip
 
 # typescript
 *.tsbuildinfo

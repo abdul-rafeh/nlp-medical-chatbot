@@ -1,25 +1,26 @@
 {
   "expo": {
-    "name": "nlp-chatbot",
-    "slug": "nlp-chatbot",
+    "name": "MediAssist",
+    "slug": "mediassist",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "nlpchatbot",
-    "userInterfaceStyle": "automatic",
+    "scheme": "mediassist",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mediassist.app"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#2563EB",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "package": "com.mediassist.app"
     },
     "web": {
       "output": "static",
@@ -33,10 +34,13 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
-          "dark": {
-            "backgroundColor": "#000000"
-          }
+          "backgroundColor": "#F9FAFB"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow MediAssist to record a voice question for transcription."
         }
       ]
     ],

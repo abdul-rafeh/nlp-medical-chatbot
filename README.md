@@ -1,332 +1,173 @@
-# 🏥 MediAssist - Medical Chatbot Mobile App
-
 <div align="center">
 
-A modern React Native mobile application that provides an intelligent medical chatbot interface powered by RAG (Retrieval-Augmented Generation) technology.
+# MediAssist
 
-[![React Native](https://img.shields.io/badge/React%20Native-0.81.5-61DAFB?logo=react)](https://reactnative.dev/)
-[![Expo](https://img.shields.io/badge/Expo-~54.0.28-000020?logo=expo)](https://expo.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9.2-3178C6?logo=typescript)](https://www.typescriptlang.org/)
-[![License](https://img.shields.io/badge/License-Private-red)]()
+### Health information, with sources you can explore.
+
+A Data Science capstone pairing a React Native app with a clinical-language classification and retrieval pipeline.
+
+**React Native · Expo · TypeScript · FastAPI · Bio-ClinicalBERT · FAISS · BM25**
+
+[Portfolio case study](https://abdul-rafeh.github.io/projects/mediassist/) · [Screenshots](#screenshots) · [Architecture](#backend-architecture) · [Run locally](#run-locally)
+
+<img src="exports/screenshots/01-welcome.png" alt="MediAssist welcome screen with suggested health topics" width="280" />
 
 </div>
 
----
+## About
 
-## 📋 Table of Contents
+MediAssist explores how a health-information assistant can route questions, retrieve relevant medical context, and make its answers easier to inspect. Developed for my Data Science capstone and extended with a redesigned mobile experience, it brings model evaluation and retrieval engineering into an app with source exploration, voice input, and appointment preparation.
 
-- [Features](#-features)
-- [Screenshots](#-screenshots)
-- [Getting Started](#-getting-started)
-- [Project Structure](#️-project-structure)
-- [API Integration](#-api-integration)
-- [Tech Stack](#-tech-stack)
-- [Usage](#-usage)
-- [Troubleshooting](#-troubleshooting)
+**This repository contains the mobile frontend.** The FastAPI service, trained classifiers, datasets, and retrieval indices are maintained separately and are not bundled here. The architecture and evaluation results below describe the broader capstone project.
 
----
+> Educational research prototype—not a diagnostic tool, an emergency service, or a clinically validated system. Confidence thresholds and retrieval constraints reduce some failure modes; they do not guarantee factual accuracy or patient safety.
 
-## 🏥 Features
+## Features
 
-### Core Functionality
+- **Streaming conversations:** receive answers progressively, ask contextual follow-ups, and use suggested next questions.
+- **Source exploration:** tap numbered references to inspect retrieved excerpts and publishers. Exact links appear when available; fallback links are explicitly labeled as searches.
+- **Appointment preparation:** turn your questions into an editable discussion note and share it through the native share sheet.
+- **Voice questions:** record, explicitly submit for transcription, then review or edit the text before sending.
+- **Emergency alerts:** show a prominent alert when the backend flags an emergency scenario.
+- **Local conversation persistence:** retain the conversation on the device and start a fresh one when needed.
 
-- 🤖 **Intelligent Medical Chatbot**: Ask medical questions and get AI-powered responses using RAG technology
-- 🎯 **Intent Classification**: Automatically categorizes questions into:
-  - Symptoms
-  - Treatment
-  - Causes
-  - Prevention
-  - Risks
-  - Definition
-  - Other
-- 📚 **Source Citations**: View source documents used to generate answers with citation references
+## Screenshots
 
-### Advanced Features
+Captured in the iOS simulator. These are the same six screens featured in the portfolio case study; click a screenshot to view it at full size.
 
-- 🔍 **Debug Mode**: Toggle to see how answers are generated
-  - View predicted intent
-  - See retrieved documents
-  - Inspect LLM prompts
-  - Check knowledge base used
-- 📜 **Chat History**: View and browse past conversations with full details
-- 🎨 **Beautiful UI**: Modern, medical-themed design with light/dark mode support
-- ⚡ **Real-time Responses**: Fast API integration with comprehensive error handling
+<table>
+  <tr><th>Welcome</th><th>Conversation</th><th>Source viewer</th></tr>
+  <tr>
+    <td><a href="exports/screenshots/01-welcome.png"><img src="exports/screenshots/01-welcome.png" alt="Welcome and suggested health topics" width="240" /></a></td>
+    <td><a href="exports/screenshots/02-chat-and-suggestions.png"><img src="exports/screenshots/02-chat-and-suggestions.png" alt="Health question and generated answer" width="240" /></a></td>
+    <td><a href="exports/screenshots/03-source-viewer.png"><img src="exports/screenshots/03-source-viewer.png" alt="Retrieved excerpts in the source viewer" width="240" /></a></td>
+  </tr>
+  <tr><th>Appointment note</th><th>Voice recording</th><th>Ready to transcribe</th></tr>
+  <tr>
+    <td><a href="exports/screenshots/04-appointment-note.png"><img src="exports/screenshots/04-appointment-note.png" alt="Editable appointment discussion note" width="240" /></a></td>
+    <td><a href="exports/screenshots/05-voice-recording.png"><img src="exports/screenshots/05-voice-recording.png" alt="Voice recording controls" width="240" /></a></td>
+    <td><a href="exports/screenshots/06-ready-to-transcribe.png"><img src="exports/screenshots/06-ready-to-transcribe.png" alt="Recorded audio awaiting explicit transcription" width="240" /></a></td>
+  </tr>
+</table>
 
-## 📱 Screenshots
+<details>
+<summary><strong>Emergency scenario screenshots — simulated tests</strong></summary>
 
-### Chat Interface
+These prompts triggered the emergency alert during simulator testing. They demonstrate the UI response, not comprehensive emergency-detection accuracy.
 
-![Chat Screen](./assets/images/screenshots/1.png)
-_Main chat interface with AI responses and source citations_
+| Heart attack | Breathing difficulty | Stroke |
+| --- | --- | --- |
+| <img src="exports/emergency-tests/01-heart-attack.png" alt="Simulated heart attack alert" width="240" /> | <img src="exports/emergency-tests/02-breathing-emergency.png" alt="Simulated breathing emergency alert" width="240" /> | <img src="exports/emergency-tests/03-stroke.png" alt="Simulated stroke alert" width="240" /> |
 
-### Debug Mode
+</details>
 
-![Debug Modal](./assets/images/screenshots/2.png)
-_Debug information modal showing intent classification and retrieved documents_
+## Backend architecture
 
-### History View
+The separate FastAPI backend combines clinical query classification with retrieval-augmented generation. This animation illustrates the capstone pipeline:
 
-![History Screen](./assets/images/screenshots/3.png)
-_Conversation history with intent badges_
+![Animated classification and retrieval pipeline](exports/mediassist-pipeline-faster.gif)
 
-### History Detail
+1. **Corpus preparation:** roughly 170,000 samples assembled from MedQuAD, USMLE-derived MedQA, ChatDoctor, and HealthCareMagic. The OpenAI Batch API supported labeling and dataset preparation.
+2. **Hierarchical classification:** Bio-ClinicalBERT sequence classifiers route queries using a seven-class router and a binary specialist. Optuna's Tree-structured Parzen Estimator tuned training hyperparameters.
+3. **Confidence gating:** softmax thresholds reject low-confidence classifications before answer generation—a fail-closed routing policy, rather than a guarantee of clinical correctness.
+4. **Domain-specific retrieval:** separate FDA, NIH, and PubMed indices constrain where relevant information is retrieved.
+5. **Hybrid search:** FAISS dense retrieval with `all-MiniLM-L6-v2` embeddings combines with BM25 keyword search through Reciprocal Rank Fusion.
+6. **Answer generation:** retrieved context supports the generated response; the mobile app presents streamed text, references, and follow-up actions.
 
-![History Detail Modal](./assets/images/screenshots/4.png)
-_Full conversation details in modal view_
+### Capstone evaluation
 
-### Additional Feature
+Reported results from the original capstone evaluation, rather than benchmarks reproducible from this frontend repository:
 
-![Additional Screenshot](./assets/images/screenshots/5.png)
-_Additional app feature or view_
+| Classifier | Evaluation queries | Reported result |
+| --- | ---: | --- |
+| Model A — seven-class router | 33,283 | **0.82 macro F1** |
+| Model B — binary specialist | 10,179 | **0.94 F1 · 94.4% accuracy** |
 
-## 🚀 Getting Started
+These metrics measure classification on the evaluated datasets, not end-to-end medical-answer accuracy or clinical safety.
+
+## Run locally
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
-- npm or yarn
-- Expo CLI (`npm install -g expo-cli`)
-- iOS Simulator (for Mac) or Android Emulator
-- Backend API running on `http://127.0.0.1:8000`
+- A Node.js version compatible with Expo SDK 54 and React Native 0.81, plus npm.
+- For iOS: macOS, Xcode, and an installed iOS simulator runtime.
+- For Android: Android Studio, its SDK, and an emulator or connected device.
+- A compatible FastAPI backend with the endpoints below. The UI can open without it, but answers and transcription require the service.
 
-### Installation
-
-1. **Clone the repository**
-
-   ```bash
-   git clone <repository-url>
-   cd nlp-chatbot
-   ```
-
-2. **Install dependencies**
-
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
-
-3. **Start the Expo development server**
-
-   ```bash
-   npm start
-   # or
-   yarn start
-   ```
-
-4. **Run on your preferred platform**
-   - Press `i` for iOS simulator
-   - Press `a` for Android emulator
-   - Scan QR code with Expo Go app on your physical device
-
-## ⚙️ Configuration
-
-### API Configuration
-
-The app connects to a backend API. Update the base URL in `services/api.ts` if needed:
-
-```typescript
-const BASE_URL = "http://127.0.0.1:8000";
+```bash
+git clone https://github.com/abdul-rafeh/nlp-medical-chatbot.git
+cd nlp-medical-chatbot
+npm ci
 ```
 
-**Note**:
+Set `API_BASE_URL` in [`services/api.ts`](services/api.ts) to your backend address:
 
-- For iOS Simulator: `http://127.0.0.1:8000` works fine
-- For Android Emulator: Use `http://10.0.2.2:8000` instead
-- For Physical Devices: Use your computer's local IP address (e.g., `http://192.168.1.100:8000`)
+| Target | Backend address |
+| --- | --- |
+| iOS simulator | `http://localhost:8000` (default) |
+| Android emulator | `http://10.0.2.2:8000` |
+| Physical device | Your computer's reachable LAN address, on the same network |
 
-### Environment Setup
+Build and launch:
 
-Ensure your backend API is running before starting the app. The backend should be accessible at the configured base URL.
-
-## 📖 Usage
-
-### Chat Interface
-
-1. **Ask a Question**: Type your medical question in the input field
-2. **Get Answers**: Receive AI-generated responses with source citations
-3. **View Sources**: Tap on sources (when debug mode is enabled) to see detailed debug information
-4. **Debug Mode**: Toggle the debug switch to see how answers are generated
-
-### History
-
-- View past conversations in the History tab
-- Tap any history item to see full conversation details
-- Pull down to refresh the history
-
-### Debug Information
-
-When debug mode is enabled:
-
-- Sources section appears below AI responses
-- Tap sources to view:
-  - Predicted intent
-  - Retrieved documents
-  - LLM prompt
-  - Knowledge base used
-  - Number of retrieved documents
-
-## 🏗️ Project Structure
-
-```
-nlp-chatbot/
-├── app/                    # Expo Router pages
-│   ├── (tabs)/            # Tab navigation screens
-│   │   ├── index.tsx      # Chat screen
-│   │   ├── history.tsx    # History screen
-│   │   └── explore.tsx    # Explore screen
-│   └── _layout.tsx        # Root layout
-├── components/
-│   └── chat/              # Chat-related components
-│       ├── ChatHeader.tsx
-│       ├── ChatInput.tsx
-│       ├── ChatMessage.tsx
-│       ├── DebugModal.tsx
-│       ├── HistoryDetailModal.tsx
-│       └── SuggestedPrompts.tsx
-├── constants/
-│   └── theme.ts           # Theme configuration
-├── hooks/                 # Custom React hooks
-├── services/
-│   └── api.ts             # API service functions
-├── types/
-│   └── api.ts             # TypeScript type definitions
-└── package.json
+```bash
+npm run ios
+# or
+npm run android
 ```
 
-## 🔌 API Integration
+For subsequent development sessions, `npm start` starts Metro. Microphone configuration is included in `app.json`; rebuild the native app after changing native plugins or permissions. Test microphone behavior on a physical device as well as the simulator.
 
-### Endpoints
+### Backend contract
 
-#### POST `/ask`
+| Endpoint | Request | Response |
+| --- | --- | --- |
+| `POST /predict/stream` | JSON `{ "text": "…", "history": [] }` | SSE events: `metadata`, `content`, `done`, or `error` |
+| `POST /predict` | Same JSON question and history | Structured answer and metadata |
+| `POST /transcribe` | Raw audio bytes with `Content-Type: audio/mp4` | JSON `{ "text": "…" }` |
 
-Ask a medical question to the chatbot.
+See [`types/chat.ts`](types/chat.ts) for API contracts. A backend exposing only the older `/ask` endpoint is not compatible with this version. Keep model-provider credentials on the backend; none are needed in the mobile app.
 
-**Request:**
+## Project structure
 
-```json
-{
-  "question": "What are the symptoms of diabetes?",
-  "debug": false
-}
+```text
+app/                  Expo Router entry and conversation screen
+components/chat/      Composer, messages, sources, voice, appointment editor
+hooks/useChat.ts       Conversation state, streaming, local persistence
+services/api.ts       Backend requests, SSE lifecycle, audio upload
+types/chat.ts         Typed API and UI contracts
+utils/appointment.ts  Appointment-note construction
+constants/theme.ts    Shared visual tokens
+tests/                Frontend tests and optional backend checks
+exports/              App screenshots and architecture animation
 ```
 
-**Response:**
+## Validation
 
-```json
-{
-  "intent": "symptoms",
-  "answer": "Common symptoms of diabetes include...",
-  "sources": [
-    {
-      "id": 1,
-      "text": "Source text..."
-    }
-  ],
-  "debug": null
-}
+```bash
+npx tsc --noEmit
+npm run lint
+node --test tests/*.test.cjs
 ```
 
-#### GET `/history`
+Frontend tests cover stream completion and cancellation, error handling, appointment-note construction, and transcription uploads. Optional Python checks require the separately maintained backend:
 
-Get the last 5 questions and answers.
-
-**Response:**
-
-```json
-{
-  "user_id": "default_user",
-  "history": [
-    {
-      "question": "What are the symptoms of diabetes?",
-      "answer": "Common symptoms include...",
-      "intent": "symptoms",
-      "timestamp": "2024-01-15T10:30:00.000000"
-    }
-  ]
-}
+```bash
+MEDIASSIST_BACKEND=/path/to/capstone/backend python3 -m unittest discover -s tests -v
 ```
 
-See `services/api.ts` for implementation details.
+`python3 tests/live_backend.py` is an opt-in live integration check. It requires the backend to be running and may invoke its configured model provider.
 
-## 🛠️ Tech Stack
+## Data handling and limitations
 
-### Frontend
+- Conversation history is stored locally using AsyncStorage; it is not a secure medical record. Recent messages are sent to the backend for conversation context.
+- Audio is uploaded only after selecting **Transcribe**. Review the transcript before sending it as a question. The recording flow cleans up temporary local audio after transcription or cancellation.
+- Appointment notes are editable, temporary drafts based on user questions. They are not diagnoses and are not automatically sent to a clinician.
+- Some retrieval indices lack original record URLs. The viewer distinguishes source links, search links, and unavailable links rather than inventing citations.
+- Emergency detection and contextual follow-ups have limitations. The application has not undergone clinical validation.
 
-- **Framework**: [React Native](https://reactnative.dev/) with [Expo](https://expo.dev/)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Navigation**: [Expo Router](https://docs.expo.dev/router/introduction/) (file-based routing)
-- **State Management**: React Hooks (useState, useCallback, useEffect)
-- **Styling**: React Native StyleSheet with custom theme system
-- **API Client**: Fetch API with custom error handling
-
-### Backend Integration
-
-- **API**: RESTful API integration
-- **RAG Technology**: Retrieval-Augmented Generation for medical Q&A
-- **Intent Classification**: ML-based intent detection
-
-## 🎨 Theme
-
-The app features a medical-themed color palette:
-
-- Primary: Teal/Mint tones
-- Light/Dark mode support
-- Consistent design system
-
-## 📝 Available Scripts
-
-- `npm start` - Start Expo development server
-- `npm run android` - Run on Android emulator
-- `npm run ios` - Run on iOS simulator
-- `npm run web` - Run on web browser
-- `npm run lint` - Run ESLint
-
-## 🐛 Troubleshooting
-
-### API Connection Issues
-
-- Ensure the backend API is running
-- Check the base URL configuration
-- For Android emulator, use `http://10.0.2.2:8000`
-- For physical devices, use your computer's local IP
-
-### Build Issues
-
-- Clear node_modules and reinstall: `rm -rf node_modules && npm install`
-- Clear Expo cache: `expo start -c`
-- Reset project: `npm run reset-project`
-
-## 🎯 Key Highlights
-
-- ✅ **Production-ready** code structure with TypeScript
-- ✅ **Comprehensive error handling** for API calls
-- ✅ **Debug mode** for transparency in AI responses
-- ✅ **Responsive design** with theme support
-- ✅ **Clean architecture** with separated concerns
-- ✅ **Well-documented** API integration
-
-## 📄 License
-
-This project is private.
-
-## 👥 Contributing
-
-This is a private project. For questions or issues, please contact the repository owner.
-
-## 🙏 Acknowledgments
-
-- Built with [Expo](https://expo.dev)
-- Medical chatbot powered by RAG (Retrieval-Augmented Generation) technology
-- UI inspired by modern healthcare applications
-- Icons provided by [Expo Vector Icons](https://docs.expo.dev/guides/icons/)
+See [FEATURES.md](FEATURES.md) for implementation and testing notes.
 
 ---
 
-<div align="center">
-
-**⚠️ Disclaimer**: This app is for educational/demonstration purposes. Always consult healthcare professionals for medical advice.
-
-
-
-</div>
+Built by **Abdul Rafeh** as a Data Science capstone. [Explore the project case study →](https://abdul-rafeh.github.io/projects/mediassist/)
