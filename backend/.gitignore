@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+/Model_A_Router
+/Model_B_Specialist_V4
+/indices
+*.safetensors
+*.index
+*.pkl
+*_texts.json
+*.bin
+*.before-*

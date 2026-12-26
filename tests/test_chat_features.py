@@ -4,7 +4,7 @@ import sys
 import unittest
 from pathlib import Path
 from types import SimpleNamespace as NS
-sys.path.insert(0, os.environ.get('MEDIASSIST_BACKEND', str(Path(__file__).resolve().parents[2] / 'capstone' / 'backend')))
+sys.path.insert(0, os.environ.get('MEDIASSIST_BACKEND', str(Path(__file__).resolve().parents[1] / 'backend')))
 from chat_features import citations_for, numbered_context, rewrite_followup, suggested_questions
 
 class ChatFeaturesTests(unittest.TestCase):

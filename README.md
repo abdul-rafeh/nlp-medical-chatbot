@@ -18,7 +18,7 @@ A Data Science capstone pairing a React Native app with a clinical-language clas
 
 MediAssist explores how a health-information assistant can route questions, retrieve relevant medical context, and make its answers easier to inspect. Developed for my Data Science capstone and extended with a redesigned mobile experience, it brings model evaluation and retrieval engineering into an app with source exploration, voice input, and appointment preparation.
 
-**This repository contains the mobile frontend.** The FastAPI service, trained classifiers, datasets, and retrieval indices are maintained separately and are not bundled here. The architecture and evaluation results below describe the broader capstone project.
+**This repository contains the mobile app and its FastAPI backend.** See the [backend setup guide](backend/README.md) for the two trained classifiers, retrieval indices, and local configuration. The model weights and dataset-derived assets are stored separately.
 
 > Educational research prototype—not a diagnostic tool, an emergency service, or a clinically validated system. Confidence thresholds and retrieval constraints reduce some failure modes; they do not guarantee factual accuracy or patient safety.
 
@@ -63,7 +63,7 @@ These prompts triggered the emergency alert during simulator testing. They demon
 
 ## Backend architecture
 
-The separate FastAPI backend combines clinical query classification with retrieval-augmented generation. This animation illustrates the capstone pipeline:
+The FastAPI backend combines clinical query classification with retrieval-augmented generation. This animation illustrates the capstone pipeline:
 
 ![Animated classification and retrieval pipeline](exports/mediassist-pipeline-faster.gif)
 
@@ -76,7 +76,7 @@ The separate FastAPI backend combines clinical query classification with retriev
 
 ### Capstone evaluation
 
-Reported results from the original capstone evaluation, rather than benchmarks reproducible from this frontend repository:
+Reported results from the original capstone evaluation:
 
 | Classifier | Evaluation queries | Reported result |
 | --- | ---: | --- |
@@ -92,7 +92,7 @@ These metrics measure classification on the evaluated datasets, not end-to-end m
 - A Node.js version compatible with Expo SDK 54 and React Native 0.81, plus npm.
 - For iOS: macOS, Xcode, and an installed iOS simulator runtime.
 - For Android: Android Studio, its SDK, and an emulator or connected device.
-- A compatible FastAPI backend with the endpoints below. The UI can open without it, but answers and transcription require the service.
+- Start the included [FastAPI backend](backend/README.md) to enable answers and transcription.
 
 ```bash
 git clone https://github.com/abdul-rafeh/nlp-medical-chatbot.git
@@ -138,7 +138,8 @@ services/api.ts       Backend requests, SSE lifecycle, audio upload
 types/chat.ts         Typed API and UI contracts
 utils/appointment.ts  Appointment-note construction
 constants/theme.ts    Shared visual tokens
-tests/                Frontend tests and optional backend checks
+backend/              FastAPI service, setup guide, and index builders
+tests/                Frontend and backend tests
 exports/              App screenshots and architecture animation
 ```
 
@@ -150,10 +151,10 @@ npm run lint
 node --test tests/*.test.cjs
 ```
 
-Frontend tests cover stream completion and cancellation, error handling, appointment-note construction, and transcription uploads. Optional Python checks require the separately maintained backend:
+Frontend tests cover stream completion and cancellation, error handling, appointment-note construction, and transcription uploads. Run the backend helper tests from the repository root:
 
 ```bash
-MEDIASSIST_BACKEND=/path/to/capstone/backend python3 -m unittest discover -s tests -v
+MEDIASSIST_BACKEND="$PWD/backend" python3 -m unittest discover -s tests -v
 ```
 
 `python3 tests/live_backend.py` is an opt-in live integration check. It requires the backend to be running and may invoke its configured model provider.

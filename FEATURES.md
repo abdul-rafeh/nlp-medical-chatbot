@@ -12,11 +12,7 @@
 
 The frontend uses `http://localhost:8000`, which works for the iOS simulator. A physical phone needs the computer's reachable LAN address configured through `setBaseUrl`, and microphone access. Expo SDK 54-compatible `expo-audio`, `expo-file-system`, and AsyncStorage 2.2 are installed. For a custom native build, rebuild after adding microphone configuration.
 
-The matching backend lives in `../capstone/backend`. Start with its virtual environment:
-
-```sh
-venv/bin/python -m uvicorn main:app --host 0.0.0.0 --port 8000
-```
+The matching backend is included in [backend/](backend/README.md). Follow its setup guide to install dependencies, place the checkpoints and indices, and start FastAPI on port 8000.
 
 `TRANSCRIPTION_MODEL` optionally overrides the default `gpt-transcribe`. The implementation follows [OpenAI file transcription documentation](https://developers.openai.com/api/docs/guides/speech-to-text) and [Expo audio documentation](https://docs.expo.dev/versions/latest/sdk/audio/); installed SDK 54 types were used for compatibility.
 
@@ -26,10 +22,10 @@ venv/bin/python -m uvicorn main:app --host 0.0.0.0 --port 8000
 npx tsc --noEmit
 npx expo lint
 node --test tests/*.test.cjs
-python3 -m unittest discover -s tests -v
+MEDIASSIST_BACKEND="$PWD/backend" python3 -m unittest discover -s tests -v
 ```
 
-For a nonstandard backend path set `MEDIASSIST_BACKEND` when running the Python unit tests. An opt-in live check sends synthetic questions through the running backend (and its configured OpenAI account):
+An opt-in live check sends synthetic questions through the running backend (and its configured OpenAI account):
 
 ```sh
 python3 tests/live_backend.py
