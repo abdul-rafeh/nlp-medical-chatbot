@@ -12,9 +12,9 @@ This service loads the capstone's two clinical classifiers, retrieves documents 
 | Retrieval indices | `indices/` | FAISS indices, corresponding text records, and optional BM25 indices |
 | Generation and transcription | OpenAI API | GPT-4o mini for chat and `gpt-transcribe` by default for audio |
 
-Each trained model directory also needs its original `config.json`, `tokenizer.json`, and `tokenizer_config.json`. Each model directory is about 414 MiB and the retrieval directory is about 429 MiB. The checkpoints and dataset-derived files are distributed separately from this source tree. If you have the original capstone checkout, copy or symlink the two model directories and `indices/` from its `backend/` directory.
+The [backend assets release](https://github.com/abdul-rafeh/nlp-medical-chatbot/releases/tag/backend-assets-v1) contains both fine-tuned models and the FDA, MedlinePlus, and PubMedQA indexes. See [model and retrieval sources](third-party/README.md) for attribution.
 
-The service expects index basenames `healthcare_full`, `drug_authority`, `condition_authority`, and `pubmed_qa`. Each uses a matching `.index` and `_texts.json` pair, with an optional `_bm25.pkl` file for hybrid retrieval. Use only trusted artifacts. The BM25 loader reads local Python pickle files. The archived root-level `healthcare.index` and `healthcare_texts.json` are unused by this service.
+Each index uses a matching `.index` and `_texts.json` pair, with an optional `_bm25.pkl` file for hybrid retrieval. Use only trusted artifacts because the BM25 loader reads Python pickle files. The release uses MedlinePlus for general retrieval. If you already have the original `healthcare_full` index, adding its files under `indices/` enables the original HealthCareMagic route.
 
 ## Run locally
 
@@ -27,7 +27,17 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Place the checkpoints and indices at the paths above. Set `OPENAI_API_KEY` in your shell environment, then start the server from this directory:
+From `backend/`, download and verify the release archive before extracting it:
+
+```bash
+asset_url=https://github.com/abdul-rafeh/nlp-medical-chatbot/releases/download/backend-assets-v1
+curl -fLO "$asset_url/mediassist-backend-assets-v1.tar.gz"
+curl -fLO "$asset_url/mediassist-backend-assets-v1.sha256"
+shasum -a 256 -c mediassist-backend-assets-v1.sha256 &&
+  tar -xzf mediassist-backend-assets-v1.tar.gz
+```
+
+Set `OPENAI_API_KEY` in your shell environment, then start the server from this directory:
 
 ```bash
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
@@ -43,7 +53,7 @@ MEDIASSIST_BACKEND="$PWD/backend" python3 -m unittest discover -s tests -v
 
 ## Build retrieval indices
 
-Install `requirements-indexing.txt`, create `indices/`, and run the corresponding builder from this directory. The scripts fetch source data and can overwrite existing output files.
+The release includes the three authority indexes. To rebuild an index, install `requirements-indexing.txt`, create `indices/`, and run the corresponding builder from this directory. The scripts fetch source data and can overwrite existing output files. The HealthCareMagic dataset card gives no redistribution license, so the release excludes its patient-conversation index. If you have permission to use that dataset, you can build this optional index locally.
 
 | Script | Output basename |
 | --- | --- |

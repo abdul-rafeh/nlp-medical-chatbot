@@ -18,7 +18,7 @@ A Data Science capstone pairing a React Native app with a clinical-language clas
 
 MediAssist explores how a health-information assistant can route questions, retrieve relevant medical context, and make its answers easier to inspect. Developed for my Data Science capstone and extended with a redesigned mobile experience, it brings model evaluation and retrieval engineering into an app with source exploration, voice input, and appointment preparation.
 
-**This repository contains the mobile app and its FastAPI backend.** See the [backend setup guide](backend/README.md) for the two trained classifiers, retrieval indices, and local configuration. The model weights and dataset-derived assets are stored separately.
+**This repository contains the mobile app and its FastAPI backend.** See the [backend setup guide](backend/README.md) for the two trained classifiers, retrieval indices, and local configuration. Download the trained models and reference indexes from the [backend assets release](https://github.com/abdul-rafeh/nlp-medical-chatbot/releases/tag/backend-assets-v1).
 
 > Educational research prototype—not a diagnostic tool, an emergency service, or a clinically validated system. Confidence thresholds and retrieval constraints reduce some failure modes; they do not guarantee factual accuracy or patient safety.
 

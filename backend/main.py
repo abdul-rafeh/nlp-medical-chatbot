@@ -849,6 +849,12 @@ async def dashboard():
     return html
 
 # --- HYBRID SEARCH FUNCTION ---
+def general_retrieval_source() -> tuple[str, str]:
+    if "semantic" in indices:
+        return "semantic", "SEMANTIC LAYER (HealthCareMagic)"
+    return "condition", "OFFICIAL CONDITION AUTHORITY (NIH)"
+
+
 def hybrid_search(query: str, db_name: str, k: int = 3) -> list[str]:
     """
     Perform hybrid search combining FAISS (dense) and BM25 (sparse) results
@@ -1057,8 +1063,7 @@ Output EXACTLY one word: DRUG, CONDITION, or GENERAL"""
             entity_type = "GENERAL"
 
     # Database mapping with entity awareness
-    selected_db = "semantic"
-    source_tag = "SEMANTIC LAYER (HealthCareMagic)"
+    selected_db, source_tag = general_retrieval_source()
 
     if final_intent == "treatment":
         selected_db = "drug"
@@ -1079,7 +1084,6 @@ Output EXACTLY one word: DRUG, CONDITION, or GENERAL"""
     elif entity_type == "CONDITION":
         selected_db = "condition"
         source_tag = "OFFICIAL CONDITION AUTHORITY (NIH)"
-    # else: stays as "semantic" (default)
 
     # --- STEP 6: FAISS RETRIEVAL (WITH GRACEFUL FAIL) ---
     if selected_db not in indices:
@@ -1387,8 +1391,7 @@ Output EXACTLY one word: DRUG, CONDITION, or GENERAL"""
             yield f"data: {json.dumps({'type': 'pipeline', 'step': 'entity_class', 'status': 'skipped'})}\n\n"
 
         # Database mapping
-        selected_db = "semantic"
-        source_tag = "SEMANTIC LAYER (HealthCareMagic)"
+        selected_db, source_tag = general_retrieval_source()
 
         if final_intent == "treatment":
             selected_db = "drug"

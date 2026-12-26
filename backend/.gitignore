@@ -13,3 +13,5 @@ __pycache__/
 *_texts.json
 *.bin
 *.before-*
+mediassist-backend-assets-v1.tar.gz
+mediassist-backend-assets-v1.sha256
