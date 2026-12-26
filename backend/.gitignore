@@ -15,3 +15,4 @@ __pycache__/
 *.before-*
 mediassist-backend-assets-v1.tar.gz
 mediassist-backend-assets-v1.sha256
+mediassist-backend-assets-v1.tar.gz.part-*

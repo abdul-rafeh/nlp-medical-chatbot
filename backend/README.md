@@ -27,14 +27,21 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-From `backend/`, download and verify the release archive before extracting it:
+From `backend/`, download the release archive in nine parts, reassemble it, and verify the checksum before extracting:
 
 ```bash
-asset_url=https://github.com/abdul-rafeh/nlp-medical-chatbot/releases/download/backend-assets-v1
-curl -fLO "$asset_url/mediassist-backend-assets-v1.tar.gz"
-curl -fLO "$asset_url/mediassist-backend-assets-v1.sha256"
-shasum -a 256 -c mediassist-backend-assets-v1.sha256 &&
-  tar -xzf mediassist-backend-assets-v1.tar.gz
+(
+  set -e
+  asset_url=https://github.com/abdul-rafeh/nlp-medical-chatbot/releases/download/backend-assets-v1
+  archive=mediassist-backend-assets-v1.tar.gz
+  curl -fLO "$asset_url/mediassist-backend-assets-v1.sha256"
+  for part in aa ab ac ad ae af ag ah ai; do
+    curl -fLO "$asset_url/$archive.part-$part"
+  done
+  cat "$archive".part-a[a-i] > "$archive"
+  shasum -a 256 -c mediassist-backend-assets-v1.sha256
+  tar -xzf "$archive"
+)
 ```
 
 Set `OPENAI_API_KEY` in your shell environment, then start the server from this directory:
